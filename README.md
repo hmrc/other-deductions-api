@@ -23,6 +23,16 @@ Start the service manager profile:
 sm2 -start MTDFB_OTHER_DEDUCTIONS
 ```
 
+## Package Structure
+
+Version 2 uses endpoint-based packages: `v2.createAndAmendOtherDeductions`,
+`v2.retrieveOtherDeductions`, and `v2.deleteOtherDeductions`. Each contains its
+controller, validator factory, service, and connector, with endpoint models under
+`model/request` and, where applicable, `model/response`. Components shared across
+endpoints belong in `v2.common`, grouped by component type.
+
+Unit and integration tests mirror the endpoint packages.
+
 ## Run Tests
 
 Run unit tests: `sbt test`
