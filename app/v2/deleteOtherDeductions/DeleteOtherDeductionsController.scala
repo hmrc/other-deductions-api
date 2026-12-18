@@ -33,7 +33,7 @@ class DeleteOtherDeductionsController @Inject() (val authService: EnrolmentsAuth
                                                  service: DeleteOtherDeductionsService,
                                                  auditService: AuditService,
                                                  cc: ControllerComponents,
-                                                 idGenerator: IdGenerator)(implicit appConfig: AppConfig, ec: ExecutionContext)
+                                                 val idGenerator: IdGenerator)(implicit appConfig: AppConfig, ec: ExecutionContext)
     extends AuthorisedController(cc) {
 
   val endpointName = "delete-other-deductions"
