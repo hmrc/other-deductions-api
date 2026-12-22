@@ -110,6 +110,7 @@ class CreateAndAmendOtherDeductionsControllerISpec extends IntegrationBaseSpec {
         val response: WSResponse = await(request().put(allInvalidValueRequestBodyJson))
         response.status shouldBe BAD_REQUEST
         response.json shouldBe Json.toJson(wrappedErrors)
+        response.header("X-CorrelationId").nonEmpty shouldBe true
       }
 
       "return an error according to spec" when {
@@ -305,6 +306,7 @@ class CreateAndAmendOtherDeductionsControllerISpec extends IntegrationBaseSpec {
               val response: WSResponse = await(request().put(requestBodyJson))
               response.status shouldBe expectedStatus
               response.json shouldBe Json.toJson(expectedBody)
+              response.header("X-CorrelationId").nonEmpty shouldBe true
             }
           }
 
@@ -336,6 +338,7 @@ class CreateAndAmendOtherDeductionsControllerISpec extends IntegrationBaseSpec {
               val response: WSResponse = await(request().put(requestBodyJson))
               response.status shouldBe expectedStatus
               response.json shouldBe Json.toJson(expectedBody)
+              response.header("X-CorrelationId").nonEmpty shouldBe true
             }
           }
 
