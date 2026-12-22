@@ -152,8 +152,8 @@ class ErrorHandlerSpec extends UnitSpec with GuiceOneAppPerSuite with MockIdGene
       }
 
       "Upstream4xxResponse thrown" in new Test {
-        val ex                     = UpstreamErrorResponse("client error", TOO_MANY_REQUESTS, TOO_MANY_REQUESTS, None.orNull)
-        val result: Future[Result] = handler.onServerError(requestHeader, ex)
+        val ex: UpstreamErrorResponse = UpstreamErrorResponse("client error", TOO_MANY_REQUESTS, TOO_MANY_REQUESTS, None.orNull)
+        val result: Future[Result]    = handler.onServerError(requestHeader, ex)
 
         status(result) shouldBe BAD_REQUEST
         header("X-CorrelationId", result) shouldBe Some(correlationId)
@@ -171,8 +171,8 @@ class ErrorHandlerSpec extends UnitSpec with GuiceOneAppPerSuite with MockIdGene
       }
 
       "Upstream5xxResponse thrown" in new Test {
-        val ex                     = UpstreamErrorResponse("server error", SERVICE_UNAVAILABLE, SERVICE_UNAVAILABLE, None.orNull)
-        val result: Future[Result] = handler.onServerError(requestHeader, ex)
+        val ex: UpstreamErrorResponse = UpstreamErrorResponse("server error", SERVICE_UNAVAILABLE, SERVICE_UNAVAILABLE, None.orNull)
+        val result: Future[Result]    = handler.onServerError(requestHeader, ex)
 
         status(result) shouldBe INTERNAL_SERVER_ERROR
         header("X-CorrelationId", result) shouldBe Some(correlationId)
@@ -191,10 +191,11 @@ class ErrorHandlerSpec extends UnitSpec with GuiceOneAppPerSuite with MockIdGene
 
       Seq(499, GATEWAY_TIMEOUT).foreach { statusCode =>
         s"a $statusCode UpstreamErrorResponse is returned" in new Test {
-          val errorResponse          = UpstreamErrorResponse("request timeout", statusCode, statusCode, Map.empty)
-          val result: Future[Result] = handler.onServerError(requestHeader, errorResponse)
+          val errorResponse: UpstreamErrorResponse = UpstreamErrorResponse("request timeout", statusCode, statusCode, Map.empty)
+          val result: Future[Result]               = handler.onServerError(requestHeader, errorResponse)
 
           status(result) shouldBe GATEWAY_TIMEOUT
+          header("X-CorrelationId", result) shouldBe Some(correlationId)
           contentAsJson(result) shouldBe GatewayTimeoutError.asJson
         }
       }
@@ -212,19 +213,19 @@ class ErrorHandlerSpec extends UnitSpec with GuiceOneAppPerSuite with MockIdGene
     }
   }
 
-  def anyVersionHeader = ACCEPT -> s"application/vnd.hmrc.1.0+json"
+  def anyVersionHeader: (String, String) = ACCEPT -> s"application/vnd.hmrc.1.0+json"
 
   private trait Test {
     val correlationId: String                  = "test-correlation-id"
     val requestHeader: FakeRequest[AnyContent] = FakeRequest().withHeaders(anyVersionHeader)
 
-    private val auditConnector = mock[AuditConnector]
+    private val auditConnector: AuditConnector = mock[AuditConnector]
 
-    private val httpAuditEvent = mock[HttpAuditEvent]
+    private val httpAuditEvent: HttpAuditEvent = mock[HttpAuditEvent]
 
-    private val eventTags = Map("transactionName" -> "event.transactionName")
+    private val eventTags: Map[String, String] = Map("transactionName" -> "event.transactionName")
 
-    private val dataEvent = DataEvent(
+    private val dataEvent: DataEvent = DataEvent(
       auditSource = "auditSource",
       auditType = "event.auditType",
       eventId = "",
@@ -245,7 +246,7 @@ class ErrorHandlerSpec extends UnitSpec with GuiceOneAppPerSuite with MockIdGene
       .expects(*, *, *)
       .returns(Future.successful(Success))
 
-    private val configuration = Configuration(
+    private val configuration: Configuration = Configuration(
       "appName"                                         -> "myApp",
       "bootstrap.errorHandler.warnOnly.statusCodes"     -> List(OK),
       "bootstrap.errorHandler.suppress4xxErrorMessages" -> false,
